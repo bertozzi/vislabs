@@ -8,14 +8,16 @@
 #include <iostream>
 #include <string>
 
+
 // Non necessario per l'esame
-//#define USE_SGM
+#define USE_SGM
+#include <opencv2/calib3d.hpp>
 
 #ifdef USE_SGM
 //richiede opencv_contrib/modules/stereo
-#include <opencv2/calib3d.hpp>
 #include <opencv2/stereo.hpp>
 
+void testOpenCvStereoBM(const cv::Mat & left_image, const cv::Mat & right_image, int = 7, int = 128);
 void testOpenCvSGM(const cv::Mat & left_image, const cv::Mat & right_image);
 #endif
 
@@ -145,8 +147,8 @@ int main(int argc, char **argv)
 
   cv::minMaxLoc(imgDisparity32FC1, &minVal, &maxVal);
   std::cout<<"max min mySAD "<<maxVal<<" "<<minVal<<std::endl;
-  cv::convertScaleAbs(imgDisparity32FC1, adjMap, 255 / (maxVal-minVal));
-  cv::namedWindow("mySAD", cv::WINDOW_AUTOSIZE);
+  cv::convertScaleAbs(imgDisparity32FC1, adjMap, 255 / (maxVal-minVal)); // rende la finestra piu' leggibile ma mi sballa i toni di grigio fra algo diversi
+  cv::namedWindow("mySAD", cv::WINDOW_NORMAL);
   cv::imshow("mySAD", adjMap);
 
   cv::Mat adjMapV;
@@ -156,6 +158,12 @@ int main(int argc, char **argv)
   cv::namedWindow("VDisparity", cv::WINDOW_AUTOSIZE);
   cv::imshow("VDisparity", adjMapV);
 
+
+  /// Disparita' calcolata con le funzioni "standard" di OpenCV (StereoBM),
+  /// per confronto con la nostra mySAD_Disparity7x7
+  //
+  //  Non necessario per l'esame
+  testOpenCvStereoBM(left_image, right_image);
 
 #ifdef USE_SGM
   /// Esempio SGM di OpenCv
@@ -184,6 +192,35 @@ int main(int argc, char **argv)
 //// EXTRA ESAME
 ////
 //
+
+///////////////////////////////////////////////////////////////////////////
+///
+/// Disparita' calcolata con cv::StereoBM (modulo calib3d, non serve
+/// opencv_contrib) - stesso principio della nostra mySAD_Disparity7x7
+/// (blocco SAD), ma implementazione OpenCV ottimizzata, per confronto
+///
+void testOpenCvStereoBM(const cv::Mat & left_image, const cv::Mat & right_image, int block_size, int number_of_disparities) // block_size default a 7 e comunque deve essere dispari
+{
+  // questa riga mi crea l'handler
+  cv::Ptr<cv::StereoBM> bm = cv::StereoBM::create(number_of_disparities, block_size);
+
+  cv::Mat imgDisparity16S;
+  bm->compute(left_image, right_image, imgDisparity16S);
+
+  //StereoBM restituisce la disparita' in fixed point, 4 bit per la parte frazionaria
+  cv::Mat imgDisparity32F;
+  imgDisparity16S.convertTo(imgDisparity32F, CV_32F, 1.0 / 16);
+
+  cv::Mat adjMap;
+  double minVal; double maxVal;
+  cv::minMaxLoc(imgDisparity32F, &minVal, &maxVal);
+  std::cout << "max min StereoBM " << maxVal << " " << minVal << std::endl;
+  cv::convertScaleAbs(imgDisparity32F, adjMap, 255 / (maxVal - minVal));
+  cv::namedWindow("StereoBM (OpenCV)", cv::WINDOW_NORMAL);
+  cv::imshow("StereoBM (OpenCV)", adjMap);
+} // domanda, perche' sembra piu' brutta della nostra?
+///////////////////////////////////////////////////////////////////////////
+
 #ifdef USE_SGM
 void testOpenCvSGM(const cv::Mat & left_image, const cv::Mat & right_image)
 {
