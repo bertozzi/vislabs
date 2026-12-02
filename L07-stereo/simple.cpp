@@ -46,12 +46,12 @@ void testOpenCvSGM(const cv::Mat & left_image, const cv::Mat & right_image);
 //
 void mySAD_Disparity7x7(const cv::Mat & left_image, const cv::Mat & right_image, cv::Mat & out)
 {
-	//immagine di uscita
-	out = cv::Mat(left_image.rows, left_image.cols, CV_32FC1, cv::Scalar(0));
+  //immagine di uscita
+  out = cv::Mat(left_image.rows, left_image.cols, CV_32FC1, cv::Scalar(0));
 
-	/* YOUR CODE HERE
-	 *
-	 */
+  /* YOUR CODE HERE
+   *
+   */
 }
 ///////////////////////////////////////////
 
@@ -70,112 +70,112 @@ void mySAD_Disparity7x7(const cv::Mat & left_image, const cv::Mat & right_image,
 //
 void VDisparity(const cv::Mat & disp, cv::Mat & out)
 {
-	// immagine di uscita
-	//
-	// e' una uint16 per essere sicuri di poter accumulare abbastanza valori negli istogrammi
-	out = cv::Mat(disp.rows, 128, CV_16UC1, cv::Scalar(0));
+  // immagine di uscita
+  //
+  // e' una uint16 per essere sicuri di poter accumulare abbastanza valori negli istogrammi
+  out = cv::Mat(disp.rows, 128, CV_16UC1, cv::Scalar(0));
 
 
-	/* YOUR CODE HERE
-	 *
-	 */
+  /* YOUR CODE HERE
+   *
+   */
 }
 ///////////////////////////////////////////
 
 int main(int argc, char **argv)
 {
-	std::cout<<"Simple program."<<std::endl;
+  std::cout<<"Simple program."<<std::endl;
 
-	//////////////////////
-	//parse argument list:
-	//////////////////////
-    if (argc != 3)
-    {
-        std::cerr << "Usage ./simple <left_image_filename> <right_image_filename>" << std::endl;
-        return 0;
-    }
+  //////////////////////
+  //parse argument list:
+  //////////////////////
+  if (argc != 3)
+  {
+    std::cerr << "Usage ./simple <left_image_filename> <right_image_filename>" << std::endl;
+    return 0;
+  }
 
-	//opening left file
-	std::cout<<"Opening "<<argv[1]<<std::endl;
-	cv::Mat left_image = cv::imread(argv[1], CV_8UC1);
-	if(left_image.empty())
-	{
-		std::cout<<"Unable to open "<<argv[1]<<std::endl;
-		return 1;
-	}
+  //opening left file
+  std::cout<<"Opening "<<argv[1]<<std::endl;
+  cv::Mat left_image = cv::imread(argv[1], cv::IMREAD_GRAYSCALE);
+  if(left_image.empty())
+  {
+    std::cout<<"Unable to open "<<argv[1]<<std::endl;
+    return 1;
+  }
 
-	//opening right file
-	std::cout<<"Opening "<<argv[2]<<std::endl;
-	cv::Mat right_image = cv::imread(argv[2], CV_8UC1);
-	if(right_image.empty())
-	{
-		std::cout<<"Unable to open "<<argv[2]<<std::endl;
-		return 1;
-	}
-
-
-	////////////////////////////////////////////////////////////////////////////////////////////////////
-	// ES.1
-	//
-	//immagine di disparita' di output
-	cv::Mat imgDisparity32FC1;
-
-	//CHIAMATA ALLA VOSTRA FUNZIONE
-	mySAD_Disparity7x7(left_image, right_image, imgDisparity32FC1);
-	////////////////////////////////////////////////////////////////////////////////////////////////////
+  //opening right file
+  std::cout<<"Opening "<<argv[2]<<std::endl;
+  cv::Mat right_image = cv::imread(argv[2], cv::IMREAD_GRAYSCALE);
+  if(right_image.empty())
+  {
+    std::cout<<"Unable to open "<<argv[2]<<std::endl;
+    return 1;
+  }
 
 
-	////////////////////////////////////////////////////////////////////////////////////////////////////
-	// ES.2
-	cv::Mat imgVDisparity16UC1;
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
+  // ES.1
+  //
+  //immagine di disparita' di output
+  cv::Mat imgDisparity32FC1;
 
-	//CHIAMATA ALLA VOSTRA FUNZIONE
-	VDisparity(imgDisparity32FC1, imgVDisparity16UC1);
-	//
-	////////////////////////////////////////////////////////////////////////////////////////////////////
+  //CHIAMATA ALLA VOSTRA FUNZIONE
+  mySAD_Disparity7x7(left_image, right_image, imgDisparity32FC1);
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-	////////////////////////////////////////////////////////////////////////////////////////////////////
-	// WINDOWS
-	//
-	// DO NOT CHANGE
-	//
-	cv::Mat adjMap;
-	double minVal; double maxVal;
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
+  // ES.2
+  cv::Mat imgVDisparity16UC1;
 
-	cv::minMaxLoc(imgDisparity32FC1, &minVal, &maxVal);
-	std::cout<<"max min mySAD "<<maxVal<<" "<<minVal<<std::endl;
-	cv::convertScaleAbs(imgDisparity32FC1, adjMap, 255 / (maxVal-minVal));
-	cv::namedWindow("mySAD", cv::WINDOW_AUTOSIZE);
-	cv::imshow("mySAD", adjMap);
+  //CHIAMATA ALLA VOSTRA FUNZIONE
+  VDisparity(imgDisparity32FC1, imgVDisparity16UC1);
+  //
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	cv::Mat adjMapV;
-	cv::minMaxLoc(imgVDisparity16UC1, &minVal, &maxVal);
-	std::cout<<"max min VDisparity "<<maxVal<<" "<<minVal<<std::endl;
-	cv::convertScaleAbs(imgVDisparity16UC1, adjMapV, 255 / (maxVal-minVal));
-	cv::namedWindow("VDisparity", cv::WINDOW_AUTOSIZE);
-	cv::imshow("VDisparity", adjMapV);
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
+  // WINDOWS
+  //
+  // DO NOT CHANGE
+  //
+  cv::Mat adjMap;
+  double minVal; double maxVal;
+
+  cv::minMaxLoc(imgDisparity32FC1, &minVal, &maxVal);
+  std::cout<<"max min mySAD "<<maxVal<<" "<<minVal<<std::endl;
+  cv::convertScaleAbs(imgDisparity32FC1, adjMap, 255 / (maxVal-minVal));
+  cv::namedWindow("mySAD", cv::WINDOW_AUTOSIZE);
+  cv::imshow("mySAD", adjMap);
+
+  cv::Mat adjMapV;
+  cv::minMaxLoc(imgVDisparity16UC1, &minVal, &maxVal);
+  std::cout<<"max min VDisparity "<<maxVal<<" "<<minVal<<std::endl;
+  cv::convertScaleAbs(imgVDisparity16UC1, adjMapV, 255 / (maxVal-minVal));
+  cv::namedWindow("VDisparity", cv::WINDOW_AUTOSIZE);
+  cv::imshow("VDisparity", adjMapV);
 
 
 #ifdef USE_SGM
-	/// Esempio SGM di OpenCv
-	//
-	//  Non necessario per l'esame
-	testOpenCvSGM(left_image, right_image);
+  /// Esempio SGM di OpenCv
+  //
+  //  Non necessario per l'esame
+  testOpenCvSGM(left_image, right_image);
 #endif
 
-	//display images
-	cv::namedWindow("left image", cv::WINDOW_NORMAL);
-	cv::imshow("left image", left_image);
+  //display images
+  cv::namedWindow("left image", cv::WINDOW_NORMAL);
+  cv::imshow("left image", left_image);
 
-	cv::namedWindow("right image", cv::WINDOW_NORMAL);
-	cv::imshow("right image", right_image);
-	///////////////////////////////////////////////////////////////////////////////////////////////////////
+  cv::namedWindow("right image", cv::WINDOW_NORMAL);
+  cv::imshow("right image", right_image);
+  ///////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	//wait for key
-	cv::waitKey();
+  //wait for key
+  cv::waitKey();
 
-	return 0;
+  return 0;
 }
 
 
@@ -187,47 +187,47 @@ int main(int argc, char **argv)
 #ifdef USE_SGM
 void testOpenCvSGM(const cv::Mat & left_image, const cv::Mat & right_image)
 {
-	////////////////////////////////////////////////////////////////////////
-	///
-	/// Esempio di disparita' ottenuta tramite metodo Semi-Global-Matching (SGM)
-	///
-	/// E' lo stato dell'arte per quanto riguarda il calcolo della disparita' in tempo reale
-	///
-	/// Esistono altri metodi piu' accurati, ma piu' lenti
-	///
+  ////////////////////////////////////////////////////////////////////////
+  ///
+  /// Esempio di disparita' ottenuta tramite metodo Semi-Global-Matching (SGM)
+  ///
+  /// E' lo stato dell'arte per quanto riguarda il calcolo della disparita' in tempo reale
+  ///
+  /// Esistono altri metodi piu' accurati, ma piu' lenti
+  ///
 
-	int kernel_size = 5, number_of_disparities = 128, P1 = 100, P2 = 1000;
-	int binary_descriptor_type = 0;
-	cv::Mat imgDisparity16U(left_image.rows, left_image.cols, CV_16U, cv::Scalar(0));
+  int kernel_size = 5, number_of_disparities = 128, P1 = 100, P2 = 1000;
+  int binary_descriptor_type = 0;
+  cv::Mat imgDisparity16U(left_image.rows, left_image.cols, CV_16U, cv::Scalar(0));
 
-	// we set the corresponding parameters
-	cv::Ptr<cv::stereo::StereoBinarySGBM> sgbm = cv::stereo::StereoBinarySGBM::create(1, number_of_disparities, kernel_size);
+  // we set the corresponding parameters
+  cv::Ptr<cv::stereo::StereoBinarySGBM> sgbm = cv::stereo::StereoBinarySGBM::create(1, number_of_disparities, kernel_size);
 
-	// setting the penalties for sgbm
-	sgbm->setP1(P1);
-	sgbm->setP2(P2);
-	sgbm->setMinDisparity(1);
-	sgbm->setUniquenessRatio(5);
-	sgbm->setSpeckleWindowSize(400);
-	sgbm->setSpeckleRange(200);
-	sgbm->setDisp12MaxDiff(1);
-	sgbm->setBinaryKernelType(binary_descriptor_type);
-	sgbm->setSpekleRemovalTechnique(cv::stereo::CV_SPECKLE_REMOVAL_AVG_ALGORITHM);
-	sgbm->setSubPixelInterpolationMethod(cv::stereo::CV_SIMETRICV_INTERPOLATION);
-	sgbm->compute(left_image, right_image, imgDisparity16U);
+  // setting the penalties for sgbm
+  sgbm->setP1(P1);
+  sgbm->setP2(P2);
+  sgbm->setMinDisparity(1);
+  sgbm->setUniquenessRatio(5);
+  sgbm->setSpeckleWindowSize(400);
+  sgbm->setSpeckleRange(200);
+  sgbm->setDisp12MaxDiff(1);
+  sgbm->setBinaryKernelType(binary_descriptor_type);
+  sgbm->setSpekleRemovalTechnique(cv::stereo::CV_SPECKLE_REMOVAL_AVG_ALGORITHM);
+  sgbm->setSubPixelInterpolationMethod(cv::stereo::CV_SIMETRICV_INTERPOLATION);
+  sgbm->compute(left_image, right_image, imgDisparity16U);
 
-	cv::Mat adjMap, falseColorsMap;
-	double minVal; double maxVal;
+  cv::Mat adjMap, falseColorsMap;
+  double minVal; double maxVal;
 
-	imgDisparity16U/=16; //opencv restituisce la dispartia' in fixed point, con 4 bit per la parte frazionaria
+  imgDisparity16U/=16; //opencv restituisce la dispartia' in fixed point, con 4 bit per la parte frazionaria
 
-	cv::minMaxLoc(imgDisparity16U, &minVal, &maxVal);
-	std::cout<<"max min SGM "<<maxVal<<" "<<minVal<<std::endl;
-	cv::convertScaleAbs(imgDisparity16U, adjMap, 255 / (maxVal-minVal));
-	cv::namedWindow("SGM", cv::WINDOW_NORMAL);
-	cv::imshow("SGM", adjMap);
+  cv::minMaxLoc(imgDisparity16U, &minVal, &maxVal);
+  std::cout<<"max min SGM "<<maxVal<<" "<<minVal<<std::endl;
+  cv::convertScaleAbs(imgDisparity16U, adjMap, 255 / (maxVal-minVal));
+  cv::namedWindow("SGM", cv::WINDOW_NORMAL);
+  cv::imshow("SGM", adjMap);
 
-	////////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////
 }
 #endif
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
